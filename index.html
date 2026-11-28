@@ -9,10 +9,10 @@
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
-#tb{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:none;align-items:center;gap:12px;padding:10px 16px;background:var(--ac);color:var(--acink)}
+#tb{position:fixed;left:0;right:0;top:0;z-index:5;display:none;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--ac);color:var(--acink)}body.tbon main{padding-top:84px}
 #tb.on{display:flex}#tb.over{background:var(--warn);animation:fl .6s 3}
 @keyframes fl{50%{filter:brightness(1.5)}}
-#tt{font-size:44px;font-weight:700;line-height:1;min-width:112px}#ts{flex:1;font-size:13px;line-height:1.4}
+#tt{font-size:40px;font-weight:700;line-height:1;min-width:120px;white-space:nowrap;flex:none}#ts{flex:1;font-size:13px;line-height:1.4}
 #tb button{border:1px solid currentColor;background:none;border-radius:8px;padding:8px 12px;min-height:44px}
 main{max-width:520px;margin:0 auto;padding:14px 14px 90px}
 nav{display:flex;gap:6px;margin-bottom:14px}nav button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px}
@@ -44,9 +44,9 @@ try{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getC
 const A=(n,lo,hi,s)=>[n,lo,hi,s,3];
 const M={
 胸:{main:['ベンチプレス',6,12,5,3],pats:[
-[A('インクラインダンベルプレス',8,12,2),A('チェストプレス(マシン)',8,12,2.5),A('PLショルダープレス',8,12,5),A('ダンベルサイドレイズ',10,15,1),A('トライセップスマシン',10,15,2.5)],
+[A('インクラインダンベルプレス',8,12,2),A('ペクトラルフライ',10,15,2.5),A('PLショルダープレス',8,12,5),A('ダンベルサイドレイズ',10,15,1),A('トライセップスマシン',10,15,2.5)],
 [A('PLインクラインプレス',8,12,5),A('ダンベルフライ',8,12,2),A('ダンベルショルダープレス',8,12,2),A('PLラテラルレイズ',10,15,5),A('ケーブルプッシュダウン',10,15,2.5)],
-[A('PLデクラインプレス',8,12,5),A('ペクトラルフライ',10,15,2.5),A('アーノルドプレス',8,12,2),A('ケーブルサイドレイズ',10,15,1),A('ライイングトライセプスエクステンション',10,15,2.5)]]},
+[A('PLデクラインプレス',8,12,5),A('ケーブルフライ',10,15,2.5),A('アーノルドプレス',8,12,2),A('ケーブルサイドレイズ',10,15,1),A('ライイングトライセプスエクステンション',10,15,2.5)]]},
 背中:{main:['ラットプルダウン',6,10,2.5,3],pats:[
 [A('シーテッドロウ',8,12,2.5),A('ワンハンドダンベルロウ',8,12,2),A('PLハイロウ',8,12,5),A('ダンベルカール',10,15,2),A('リアデルトフライ',12,15,2.5)],
 [A('PLアイソラテラルロウ',8,12,5),A('ベントオーバーロウ',8,12,5),A('フェイスプル',12,15,2.5),A('EZバーカール',8,12,5),A('バイセップスマシン',10,15,2.5)],
@@ -61,11 +61,11 @@ const $=s=>document.querySelector(s),fmt=x=>+(+x).toFixed(2),pad=n=>String(n).pa
 const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
 const cnt=p=>S.sessions.filter(s=>s.part==p).length;
 const pat=p=>Math.floor(cnt(p)/2)%3;
-const exs=c=>[M[c.part].main,...M[c.part].pats[c.pi],...(c.leg?[LEG]:[]),...(c.abs?[AB[c.pi]]:[])];
+const exs=c=>[M[c.part].main,...M[c.part].pats[c.pi],...(c.leg?[LEG]:[]),...(c.abs?[AB[c.pi]]:[]),...(c.extra||[])];
 function last(n,k=0){let i=0;for(let j=S.sessions.length-1;j>=0;j--){const x=S.sessions[j].sets[n];if(x&&x.length){if(i++==k)return x}}return k==0?SEED[n]||null:null}
 function sg(e){const[n,lo,hi,st,ns]=e,l=last(n);if(!l)return{kg:'',r:lo,t:'初回は重量を入力'};
 const kg=Math.max(...l.map(x=>x[0]));
-if(l.length>=ns&&l.every(x=>x[1]>=hi))return{kg:fmt(kg+st),r:lo,t:`${fmt(kg+st)}kg に増量 · ${lo}回から`};
+if(l.length>=ns&&l.slice(0,ns).every(x=>x[1]>=hi))return{kg:fmt(kg+st),r:lo,t:`${fmt(kg+st)}kg に増量 · ${lo}回から`};
 return{kg,r:hi,t:`${kg}kg · ${hi}回を目指す`}}
 function stall(n){const a=[last(n,0),last(n,1),last(n,2)];if(a.some(x=>!x))return'';
 const k=a.map(x=>Math.max(...x.map(y=>y[0]))),t=a.map(x=>x.reduce((s,y)=>s+y[1],0));
@@ -80,13 +80,13 @@ return`<button class="part ${p==rec?'rec':''}" data-p="${p}"><b>${p}の日</b>${
 '<label class="sub"><input type="checkbox" id="abs" checked> 腹を1種目入れる</label><br><label class="sub"><input type="checkbox" id="leg"> 脚を1種目入れる(レッグプレス)</label>'+(S.sessions.length>=3&&Date.now()-(+localStorage.getItem('wkb')||0)>12096e5?'<p class="note">しばらくバックアップを取っていません(「バックアップ」タブから書き出せます)</p>':'')}
 function work(){const c=S.cur,list=exs(c);let cur=-1;
 const h=list.map((e,x)=>{const[n,lo,hi,st,ns]=e,d=c.sets[n]||[],g=sg(e),isCur=cur<0&&d.length<ns;if(isCur)cur=x;
-let rows='';for(let i=0;i<ns;i++){if(i<d.length)rows+=`<div class="set done"><span class="no">${i+1}</span><span class="dv">${d[i][0]}kg × ${d[i][1]}回</span>${i==d.length-1?`<button data-a="undo" data-e="${x}">取消</button>`:''}</div>`;
-else{const q=draft(n,i,e);rows+=`<div class="set" data-e="${x}" data-i="${i}"><span class="no">${i+1}</span><div class="st"><button data-a="k-">−</button><input class="kg" inputmode="decimal" value="${q.kg}" placeholder="kg"><button data-a="k+">＋</button></div><div class="st"><button data-a="r-">−</button><b>${q.r}</b><button data-a="r+">＋</button></div><button class="ok" data-a="ok">✓</button></div>`}}
+let rows='';for(let i=0;i<=ns;i++){if(i<d.length)rows+=`<div class="set done"><span class="no">${i<ns?i+1:'+'}</span><span class="dv">${d[i][0]}kg × ${d[i][1]}回</span>${i==d.length-1?`<button data-a="undo" data-e="${x}">取消</button>`:''}</div>`;
+else{const q=draft(n,i,e);rows+=`<div class="set" data-e="${x}" data-i="${i}"><span class="no">${i<ns?i+1:'+'}</span><div class="st"><button data-a="k-">−</button><input class="kg" inputmode="decimal" value="${q.kg}" placeholder="kg"><button data-a="k+">＋</button></div><div class="st"><button data-a="r-">−</button><b>${q.r}</b><button data-a="r+">＋</button></div><button class="ok" data-a="ok">✓</button></div>`}}
 return`<div class="card ex ${isCur?'cur':''}"><h3>${n}<button class="hw" data-a="how" data-e="${x}">やり方</button></h3>${HO===x?howHtml(n):''}<div class="sub">${g.t}(${lo}〜${hi}回)</div>${stall(n)?`<div class="note">${stall(n)}</div>`:''}${rows}</div>`}).join('');
-return`<button class="hw" style="min-height:44px;font-size:14px;margin:0 0 4px" data-a="back">← 部位選択に戻る</button>${CF?'<div class="card"><b>ここまでの記録を保存して終了しますか?</b><div class="set"><button class="main-btn" data-a="fin">保存して終了</button><button class="hw" style="min-height:52px;font-size:14px" data-a="cancel">続ける</button></div></div>':''}<h1>${c.part}の日 · パターン${'ABC'[c.pi]}</h1>`+h+'<button class="main-btn" data-a="fin">トレーニングを終了</button>'}
-function chart(){const names=[...new Set([...Object.values(M).flatMap(m=>[m.main,...m.pats.flat()]).map(e=>e[0]),LEG[0],...AB.map(e=>e[0]),'体重','体脂肪率','骨格筋量'])];
+return`<button class="hw" style="min-height:44px;font-size:14px;margin:0 0 4px" data-a="back">← 部位選択に戻る</button>${CF?'<div class="card"><b>ここまでの記録を保存して終了しますか?</b><div class="set"><button class="main-btn" data-a="fin">保存して終了</button><button class="hw" style="min-height:52px;font-size:14px" data-a="cancel">続ける</button></div></div>':''}<h1>${c.part}の日 · パターン${'ABC'[c.pi]}</h1>`+h+`<div class="card"><div class="sub">種目を追加(自由入力。8〜12回・2.5kg刻みで始まります)</div><div class="set"><input id="xn" list="xl" placeholder="種目名" style="flex:1;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px"><button class="hw" style="min-height:44px;font-size:14px" data-a="add">追加</button></div><datalist id="xl">${allNames().map(n=>`<option value="${n}">`).join('')}</datalist></div>`+'<button class="main-btn" data-a="fin">トレーニングを終了</button>'}
+function chart(){const names=[...allNames(),...BF.map(b=>b[1])];
 const ex=window.cx||names[0],me=window.cm||'e';
-const bk={'体重':'w','体脂肪率':'f','骨格筋量':'m'}[ex],pts=bk?S.body.filter(x=>x[bk]!=null).sort((a,b)=>a.t-b.t).map(x=>({t:x.t,v:x[bk]})):S.sessions.filter(s=>s.sets[ex]&&s.sets[ex].length).map(s=>{const a=s.sets[ex];return{t:s.t,v:me=='w'?Math.max(...a.map(x=>x[0])):me=='e'?Math.max(...a.map(x=>x[0]*(1+x[1]/30))):a.reduce((q,x)=>q+x[0]*x[1],0)}});
+const bk=Object.fromEntries(BF.map(b=>[b[1],b[0]]))[ex],pts=bk?S.body.filter(x=>x[bk]!=null).sort((a,b)=>a.t-b.t).map(x=>({t:x.t,v:x[bk]})):S.sessions.filter(s=>s.sets[ex]&&s.sets[ex].length).map(s=>{const a=s.sets[ex];return{t:s.t,v:me=='w'?Math.max(...a.map(x=>x[0])):me=='e'?Math.max(...a.map(x=>x[0]*(1+x[1]/30))):a.reduce((q,x)=>q+x[0]*x[1],0)}});
 let svg='<p class="sub">まだ記録がありません</p>';
 if(pts.length){const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1,X=i=>pts.length>1?30+i*(280/(pts.length-1)):170,Y=v=>130-(v-lo)/r*100;
 svg=`<svg viewBox="0 0 320 160"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="3.5" fill="var(--ac)"/>`).join('')}<text x="4" y="34" font-size="11" fill="var(--sub)">${fmt(hi)}</text><text x="4" y="134" font-size="11" fill="var(--sub)">${fmt(lo)}</text></svg><div class="sub">${pts.length}回分の記録</div>`}
@@ -109,16 +109,21 @@ const AN='dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1
 function fig(k){const t=TP[k];if(!t)return'';const L=a=>a.map(q=>q.join(',')).join(' ');
 return`<svg viewBox="0 0 120 80" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">`+t.s.map(l=>`<polyline points="${L(l)}"/>`).join('')+`<circle cx="${t.h[0]}" cy="${t.h[1]}" r="6" fill="var(--bg)"/>`+t.a.map(([A,B])=>{const n=A.length-1,[x,y]=A[n],[u,v]=B[n];return`<polyline points="${L(A)}" stroke="var(--ac)"><animate attributeName="points" values="${L(A)};${L(B)};${L(A)}" ${AN}/></polyline><circle r="4.5" fill="var(--ac)" stroke="none" cx="${x}" cy="${y}"><animate attributeName="cx" values="${x};${u};${x}" ${AN}/><animate attributeName="cy" values="${y};${v};${y}" ${AN}/></circle>`}).join('')+'</svg>'}
 function howHtml(n){const h=(H[n]||'').split('|');if(!h[1])return'';return`<div class="how">${fig(h[0])}<p>${h[1]}</p></div>`}
-function bodyTab(){const b=[...S.body].sort((x,y)=>y.t-x.t),p=b[0]||{};
-return`<h1>体組成</h1><div class="card"><div class="sub">測定値を入力(空欄はスキップ)</div><div class="set"><span style="flex:1">日付</span><input id="bd" type="date" value="${jd(Date.now())}"></div>${[['w','体重(kg)'],['f','体脂肪率(%)'],['m','骨格筋量(kg)']].map(([k,l])=>`<div class="set"><span style="flex:1">${l}</span><input class="bi" data-k="${k}" inputmode="decimal" placeholder="${p[k]??''}"></div>`).join('')}<button class="main-btn" style="margin-top:12px" data-a="bsave">記録する</button></div><div class="card sub">${b.slice(0,5).map(x=>`<div>${jd(x.t)} · ${x.w??'-'}kg · ${x.f??'-'}% · ${x.m??'-'}kg</div>`).join('')}<div>推移は「推移」タブで見られます</div></div>`}
+const BF=[['w','体重','kg',0],['f','体脂肪率','%',10],['m','骨格筋量','kg',2],['l','除脂肪体量','kg',1],['p','タンパク質量','kg',3],['mi','ミネラル量','kg',4],['tw','体水分量','kg',5],['fm','体脂肪量','kg',6],['sf','皮下脂肪量','kg',7],['vm','内臓脂肪量','kg',8],['va','内臓脂肪面積','cm²',9],['vl','内臓脂肪レベル','',11],['bmr','基礎代謝','kcal',12],['tee','総消費エネルギー','kcal',13],['ba','生物学的年齢','歳',14],['bw','BWIスコア','',15]];
+function spark(v){if(v.length<2)return'';const lo=Math.min(...v),q=Math.max(...v)-lo||1;return`<svg viewBox="0 0 60 20" width="60" height="20" fill="none" stroke="var(--ac)" stroke-width="2"><polyline points="${v.map((x,i)=>(i*58/(v.length-1)+1).toFixed(1)+','+(18-(x-lo)/q*16).toFixed(1)).join(' ')}"/></svg>`}
+function bodyTab(){const b=[...S.body].sort((x,y)=>x.t-y.t),p=b[b.length-1]||{},inp=([k,l,u,n])=>`<div class="set"><span style="flex:1">${n?n+'. ':''}${l}(${u||'-'})</span><input class="bi" data-k="${k}" inputmode="decimal" placeholder="${p[k]??''}"></div>`;
+const rows=BF.map(([k,l,u])=>{const v=b.filter(x=>x[k]!=null).map(x=>x[k]);if(!v.length)return'';const d=v.length>1?+(v[v.length-1]-v[v.length-2]).toFixed(2):null;return`<div class="set"><span style="flex:1">${l}</span><b>${v[v.length-1]}${u}</b><span class="sub" style="width:56px;text-align:right">${d==null?'':(d>0?'+':'')+d}</span>${spark(v)}</div>`}).join('');
+return`<h1>体組成</h1><div class="card"><div class="sub">測定値を入力(空欄はスキップ)。番号は体組成計の画面の項目番号です。体脂肪率は画面の「全体脂肪率」をそのまま入力します</div><div class="set"><span style="flex:1">日付</span><input id="bd" type="date" value="${jd(Date.now())}"></div>${BF.slice(0,3).map(inp).join('')}<details><summary class="sub" style="padding:10px 0">その他の項目</summary>${BF.slice(3).map(inp).join('')}</details><button class="main-btn" style="margin-top:12px" data-a="bsave">記録する</button></div><div class="card"><div class="sub">最新値(前回との差と推移)</div>${rows||'<div class="sub">まだ記録がありません</div>'}</div>`}
+function allNames(){return[...new Set([...Object.values(M).flatMap(m=>[m.main,...m.pats.flat()]).map(e=>e[0]),LEG[0],...AB.map(e=>e[0]),...S.sessions.flatMap(s=>Object.keys(s.sets))])]}
 function finish(){CF=0;if(Object.keys(S.cur.sets).length)S.sessions.push(S.cur);S.cur=null;T=null;D={};save();render();tick()}
 function bk(){const t=+localStorage.getItem('wkb')||0,d=t?Math.floor((Date.now()-t)/864e5)+'日前':'まだ書き出していません';
-return`<h1>バックアップ</h1><div class="card"><p class="sub">記録はこの端末のブラウザ内にだけ保存されています。機種変更やデータ削除に備えて、ときどき書き出してください。</p><p>最後の書き出し: ${d}</p><button class="main-btn" data-a="exp">記録を書き出す</button></div><div class="card"><p class="sub">書き出したファイルから復元します(今の記録は置き換わります)。</p><input type="file" id="imp" accept=".json,application/json"></div>`}
+return`<h1>バックアップ</h1><div class="card"><p class="sub">記録はこの端末のブラウザ内にだけ保存されています。機種変更やデータ削除に備えて、ときどき書き出してください。</p><p>最後の書き出し: ${d}</p><button class="main-btn" data-a="exp">記録を書き出す</button></div><div class="card"><p class="sub">タイマーの音を確認できます(iPhoneはマナーモードを解除し、音量を上げてください)。</p><button class="main-btn" data-a="snd">タイマー音をテスト</button></div><div class="card"><p class="sub">書き出したファイルから復元します(今の記録は置き換わります)。</p><input type="file" id="imp" accept=".json,application/json"></div>`}
 function exp(){const bl=new Blob([JSON.stringify({sessions:S.sessions,cur:null,body:S.body})],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='workout-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();try{localStorage.setItem('wkb',Date.now())}catch(_){}setTimeout(()=>URL.revokeObjectURL(u),5e3);render()}
 function save(){clearTimeout(save.t);save.t=setTimeout(async()=>{const d={sessions:S.sessions,cur:S.cur||null,body:S.body};try{ref?await ref.set(d):localStorage.setItem('wk',JSON.stringify(d))}catch(e){warn='保存できませんでした。通信を確認してください';render()}},300)}
-function beep(){if(!actx)return;[0,.3,.6].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.3,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.25);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.26)})}
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback';actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!='running')actx.resume()}catch(_){}}
+function beep(){unlock();if(!actx)return;[0,.3,.6].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.7,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.25);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.26)})}
 function startT(sec,msg){T={end:Date.now()+sec*1e3,b:false,msg};$('#tb').classList.add('on')}
-function tick(){const tb=$('#tb');if(!S.cur){tb.classList.remove('on');T=null;return}
+function tick(){const tb=$('#tb');document.body.classList.toggle('tbon',!!S.cur);tb.classList.toggle('on',!!S.cur);if(!S.cur){T=null;return}
 if(!T){$('#tt').textContent=mmss(Math.floor((Date.now()-S.cur.t)/1e3));$('#ts').textContent='経過時間';tb.classList.remove('over');$('#sk').style.display='none';return}
 $('#sk').style.display='';const l=Math.ceil((T.end-Date.now())/1e3);
 if(l>0){$('#tt').textContent=mmss(l);tb.classList.remove('over')}else{$('#tt').textContent='+'+mmss(-l);if(!T.b){T.b=true;tb.classList.add('over');beep();if(navigator.vibrate)navigator.vibrate(300)}}
@@ -126,13 +131,15 @@ $('#ts').textContent=T.msg}
 setInterval(tick,250);$('#sk').onclick=()=>{T=null;tick()};
 async function wake(){try{if('wakeLock'in navigator&&!wl)wl=await navigator.wakeLock.request('screen');wl&&wl.addEventListener('release',()=>wl=null)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.cur)wake()});
-document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+document.addEventListener('click',ev=>{unlock();const b=ev.target.closest('button');if(!b)return;
 if(b.dataset.t){tab=b.dataset.t;render();return}
 if(b.dataset.p){const p=b.dataset.p;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(_){}wake();
 S.cur={part:p,pi:pat(p),leg:!!$('#leg')?.checked,abs:!!$('#abs')?.checked,t:Date.now(),sets:{}};D={};save();render();return}
-const a=b.dataset.a;if(a=='exp'){exp();return}
+const a=b.dataset.a;if(a=='snd'){beep();return}
+if(a=='exp'){exp();return}
 if(a=='bsave'){const o={t:Date.parse(($('#bd').value||jd(Date.now()))+'T12:00:00+09:00')};document.querySelectorAll('.bi').forEach(i=>{const v=parseFloat(i.value);if(v)o[i.dataset.k]=v});if(Object.keys(o).length>1){S.body.push(o);save()}render();return}
 if(!a||!S.cur)return;
+if(a=='add'){const n=($('#xn').value||'').trim();if(n&&!exs(S.cur).some(e=>e[0]==n)){(S.cur.extra=S.cur.extra||[]).push([n,8,12,2.5,3]);save()}render();return}
 if(a=='how'){HO=HO==+b.dataset.e?-1:+b.dataset.e;render();return}
 if(a=='back'){if(!Object.keys(S.cur.sets).length)finish();else{CF=1;render()}return}
 if(a=='cancel'){CF=0;render();return}
